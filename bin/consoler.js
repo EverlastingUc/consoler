@@ -95,7 +95,10 @@ export async function runCli(args = process.argv.slice(2), cwd = process.cwd()) 
   }
 
   try {
-    await writeFile(outputPath, generated + "\n", {
+    // Electa's lexer counts whitespace toward its 1 MiB source limit.
+    const terminator = config.translation.target === "electa" && generated.length === 1_048_576
+      ? "" : "\n";
+    await writeFile(outputPath, generated + terminator, {
       encoding: "utf8",
       flag: options.force ? "w" : "wx"
     });
