@@ -104,4 +104,4 @@ The implementation must test:
 
 ## 9. Review decision
 
-This proposal intentionally avoids unreliable anti-DevTools or anti-tamper detection. Before implementation, finalize the invalid-input contract and decide whether a server-side reference receiver belongs in this repository or in examples only.
+The implemented contract uses explicit reporting and a separate server receiver. The client callback is optional, invalid signal fields are rejected when reporting is enabled, and callback exceptions are contained. No environment is inferred and no transport is automatic. Distributed rate limiting and deployment-specific privacy review remain open.

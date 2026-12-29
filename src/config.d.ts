@@ -10,7 +10,7 @@ export interface ConsolerConfig {
   readonly version: 1;
   readonly translation: Readonly<{
     source: "consoler-js";
-    target: "electa";
+    target: "electa" | "c" | "cpp" | "rust";
   }>;
 }
 

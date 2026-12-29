@@ -11,7 +11,7 @@ These parts share the Consoler project but do not share security responsibilitie
 
 ## Status
 
-Implemented baseline: the explicit client signal API, server-side signal validation, a bounded single-process rate limiter, the consoler-js parser, and the Electa output backend are in place. The translator currently supports only console.log with string literals. A strict v1 configuration loader and a translation-only CLI are implemented. C/C++/Rust backends are still pending. Generated Electa programs are checked against the Neutron reference runtime in CI. See ROADMAP.md.
+Implemented baseline: the explicit client signal API, server-side signal validation, a bounded single-process rate limiter, the consoler-js parser, and the Electa output backend are in place. The translator currently supports only console.log with string literals. A strict v1 configuration loader and a translation-only CLI are implemented. C/C++/Rust backends emit source for the same output-only subset. Generated Electa programs are checked against the Neutron reference runtime in CI. See ROADMAP.md.
 
 ## Configuration
 
@@ -27,7 +27,7 @@ The repository includes a starter .consoler.console configuration:
 }
 ```
 
-The default target is Electa. The planned target set includes Electa, C, C++, and Rust. A target is only considered supported when its backend and tests are implemented. The config is a project file, not a browser-console setting. The loader currently accepts only version 1, source `consoler-js`, and target `electa`; unknown keys and unsupported targets are rejected.
+The default target is Electa. The planned target set includes Electa, C, C++, and Rust. A target is only considered supported when its backend and tests are implemented. The config is a project file, not a browser-console setting. The loader accepts version 1, source `consoler-js`, and targets `electa`, `c`, `cpp`, and `rust`; unknown keys and unsupported targets are rejected.
 
 The planned target identifiers are `electa`, `c`, `cpp`, and `rust`. Only `electa` is accepted today. See [target planning](docs/TARGETS.md) for the release criteria.
 
@@ -39,7 +39,7 @@ After installing the package (or from this repository), translate a supported so
 consoler translate hello.js
 ```
 
-This reads `.consoler.console` from the current working directory and writes `hello.el` beside the input. Use `--config path` to select another config and `--out path` to choose the output path. Existing output is never overwritten unless `--force` is supplied.
+This reads `.consoler.console` from the current working directory and writes `hello.el`, `hello.c`, `hello.cpp`, or `hello.rs` beside the input according to the target. Use `--config path` to select another config and `--out path` to choose the output path. Existing output is never overwritten unless `--force` is supplied.
 
 ```sh
 consoler translate hello.js --config ./project.console --out ./build/hello.el
@@ -55,7 +55,7 @@ Input:
 console.log("Hii");
 ```
 
-A C++ backend should emit equivalent C++ source, for example:
+A C++ target can emit equivalent source using a byte array and standard output. A conceptual example is:
 
 ```cpp
 #include <iostream>
@@ -66,7 +66,7 @@ int main() {
 }
 ```
 
-The current parser accepts only the output-only grammar in docs/TRANSLATOR-SPEC.md. The Electa backend emits encoded .el source from the parsed program; it does not execute it. Unsupported syntax produces a diagnostic rather than guessed output. C++ is an illustrative future backend, not a currently supported target.
+The current parser accepts only the output-only grammar in docs/TRANSLATOR-SPEC.md. The Electa backend emits encoded .el source from the parsed program; it does not execute it. Unsupported syntax produces a diagnostic rather than guessed output. C++ is available using `"target": "cpp"`.
 
 Consoler will **not** intercept or replace the browser's native DevTools console. Use its own CLI/API workflow to translate source files.
 

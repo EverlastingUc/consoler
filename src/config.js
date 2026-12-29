@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 export const DEFAULT_CONFIG_FILE = ".consoler.console";
-const ALLOWED_TARGETS = new Set(["electa"]);
+const ALLOWED_TARGETS = new Set(["electa", "c", "cpp", "rust"]);
 
 export class ConsolerConfigError extends Error {
   constructor(code, message, filePath = DEFAULT_CONFIG_FILE, options = {}) {
@@ -100,7 +100,7 @@ export function parseConfig(source, { filePath = DEFAULT_CONFIG_FILE } = {}) {
       !ALLOWED_TARGETS.has(config.translation.target)) {
     throw new ConsolerConfigError(
       "CFG_UNSUPPORTED_TARGET",
-      'The only implemented translation target is "electa".',
+      'Target must be one of: electa, c, cpp, rust.',
       filePath
     );
   }
@@ -109,7 +109,7 @@ export function parseConfig(source, { filePath = DEFAULT_CONFIG_FILE } = {}) {
     version: 1,
     translation: Object.freeze({
       source: "consoler-js",
-      target: "electa"
+      target: config.translation.target
     })
   });
 }

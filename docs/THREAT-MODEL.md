@@ -1,6 +1,6 @@
 # Consoler Threat Model
 
-**Status:** Initial design baseline; implementation review is pending.
+**Status:** Implementation self-review completed for the current baseline. Deployment-specific review remains the host application’s responsibility.
 
 ## 1. Security objective
 
@@ -70,3 +70,16 @@ The optional Fetch API receiver authenticates through a host-supplied callback, 
 - What server event schema and replay controls should the reference implementation use?
 - What exact JavaScript-like grammar is small enough to translate correctly in the first release?
 - Which Electa constructs can represent the first supported translation subset without semantic ambiguity?
+
+## Implementation review
+
+The client API reports only explicit versioned events. Invalid input is rejected
+when a callback is configured. Callback exceptions are contained. Production
+transport, consent, retention, and authorization remain application-owned.
+
+The receiver validates JSON and bounds request bodies before accepting signals.
+Its bundled limiter is single-process. Shared-store rate limiting, origin/CSRF
+controls, and replay protection require additional deployment work. The
+translator parses a limited grammar and never executes its input or output.
+Native emitters use numeric byte arrays to avoid interpreting string contents
+as target-language source.

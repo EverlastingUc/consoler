@@ -1,6 +1,6 @@
 # Translator Specification
 
-**Status:** The bounded parser and Electa backend are implemented for this output-only subset. C, C++, Rust, configuration loading, and the CLI remain future work.
+**Status:** The bounded parser and Electa backend are implemented for this output-only subset. C, C++, and Rust emitters, configuration loading, and the CLI are implemented.
 
 ## 1. Purpose
 
@@ -75,7 +75,7 @@ Rules:
 - version must equal 1.
 - source must equal `consoler-js` for this initial grammar.
 - target must be one of the implemented backend identifiers.
-- If the target is omitted, default to `electa`.
+- The target is required. The starter configuration selects `electa`.
 - Unknown keys and invalid values must produce clear configuration errors.
 - Configuration is data; it must never be evaluated as code.
 
@@ -91,3 +91,11 @@ The translator must fail on unsupported syntax rather than emitting partial or m
 ## 8. Future compatibility
 
 C, C++, and Rust backends must preserve the defined output semantics for supported input. If a target cannot represent a source construct without changing behavior, the backend must reject it or document a precise, tested mapping. A target is not supported until conformance tests pass.
+
+## Native target semantics
+
+C, C++, and Rust emit byte arrays containing each string's UTF-8 encoding
+followed by LF. This preserves embedded NUL and avoids source-language
+escaping differences. C and C++ set binary stdout on Windows. Write or
+flush failures cause a nonzero exit. Native output is limited to 1 MiB.
+The translator never invokes a compiler or runs generated programs.

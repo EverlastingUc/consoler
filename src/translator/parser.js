@@ -35,10 +35,12 @@ export function parseConsoler(source) {
   let index = 0;
   const statements = [];
 
+  let cachedOffset = 0, cachedLine = 1, cachedColumn = 1;
   function location(at = index) {
-    let line = 1;
-    let column = 1;
-    for (let i = 0; i < at; i += 1) {
+    const forward = at >= cachedOffset;
+    let line = forward ? cachedLine : 1;
+    let column = forward ? cachedColumn : 1;
+    for (let i = forward ? cachedOffset : 0; i < at; i += 1) {
       if (source[i] === LF) {
         line += 1;
         column = 1;
@@ -46,6 +48,7 @@ export function parseConsoler(source) {
         column += 1;
       }
     }
+    cachedOffset = at; cachedLine = line; cachedColumn = column;
     return { line, column };
   }
 

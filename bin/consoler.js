@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadConfig } from "../src/config.js";
 import { parseConsoler } from "../src/translator/parser.js";
+import { emitC, emitCpp, emitRust } from "../src/translator/native.js";
 import { emitElecta } from "../src/translator/electa.js";
 
 function usage() {
@@ -14,7 +15,7 @@ function usage() {
     "  consoler translate <input.js> [--config <path>] [--out <path>] [--force]",
     "",
     "The current source grammar supports console.log with string literals only.",
-    "Translation writes generated .el source; it never executes generated code.",
+    "Translation writes source for the configured target; it never executes generated code.",
     "Existing output files are preserved unless --force is supplied."
   ].join("\n");
 }
@@ -66,11 +67,12 @@ export async function runCli(args = process.argv.slice(2), cwd = process.cwd()) 
 
   const config = await loadConfig({ cwd, configPath: options.configPath });
   const inputPath = path.resolve(cwd, options.input);
+  const extension = { electa: "el", c: "c", cpp: "cpp", rust: "rs" }[config.translation.target];
   const outputPath = path.resolve(
     cwd,
     options.output ?? path.join(
       path.dirname(options.input),
-      `${path.parse(options.input).name || "output"}.el`
+      `${path.parse(options.input).name || "output"}.${extension}`
     )
   );
 
@@ -85,6 +87,9 @@ export async function runCli(args = process.argv.slice(2), cwd = process.cwd()) 
     case "electa":
       generated = emitElecta(program);
       break;
+    case "c": generated = emitC(program); break;
+    case "cpp": generated = emitCpp(program); break;
+    case "rust": generated = emitRust(program); break;
     default:
       throw new Error(`No backend is implemented for "${config.translation.target}".`);
   }
@@ -103,7 +108,7 @@ export async function runCli(args = process.argv.slice(2), cwd = process.cwd()) 
     throw error;
   }
 
-  process.stdout.write(`Translated ${inputPath} -> ${outputPath} (Electa source only; not executed).\n`);
+  process.stdout.write(`Translated ${inputPath} -> ${outputPath} (${config.translation.target} source only; not executed).\n`);
   return 0;
 }
 

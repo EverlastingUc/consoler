@@ -73,6 +73,13 @@ The roadmap is incremental. A phase is complete only after its acceptance criter
 - The [dependency inventory](docs/DEPENDENCY-REVIEW.md) records the current manifest and CI dependencies. The final release audit remains open.
 - The [changelog](CHANGELOG.md) records the baseline and current limitations. Release hardening remains open.
 
+## Implementation review notes
+
+- The current threat model and API contract were reviewed against the implemented client and receiver. Deployment-specific review remains open.
+- Native emitters and CLI routing are implemented. Compiler tests run in CI; confirm the new CI result before closing Phase 6.
+- Parser location tracking is incremental and deterministic adversarial tests are present. Confirm CI before closing the remaining parser checklist item.
+- Shared-store rate limiting and final release hardening remain open.
+
 ## Completion rules
 - Never claim a feature is complete without implementation and tests.
 - Never silently translate unsupported syntax.

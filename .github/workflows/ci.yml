@@ -30,6 +30,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
+      - name: Verify native compiler availability
+        run: |
+          cc --version
+          c++ --version
+          rustc --version
       - name: Run test suite
         run: npm test
         env:

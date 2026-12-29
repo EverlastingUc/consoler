@@ -3,7 +3,9 @@
 ## [Unreleased]
 
 ### Added
-- Document planned C, C++, and Rust target identifiers and their acceptance criteria.
+- Implement C, C++, and Rust output backends with CLI routing and byte-oriented output.
+- Add native backend tests and adversarial parser tests.
+- Track source locations incrementally in the parser.
 
 ## [0.1.0]
 
@@ -14,6 +16,6 @@
 - Reference-runtime conformance tests and integration documentation.
 
 ### Limitations
-- C, C++, and Rust backends remain planned.
+- Native compiler conformance requires the corresponding toolchains.
 - Shared-store rate limiting and release hardening remain pending.
 - Client signals are untrusted and cannot authorize access.

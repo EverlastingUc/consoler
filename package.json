@@ -35,6 +35,10 @@
     "./server/receiver": {
       "types": "./src/server/receiver.d.ts",
       "import": "./src/server/receiver.js"
+    },
+    "./translator/native": {
+      "types": "./src/translator/native.d.ts",
+      "import": "./src/translator/native.js"
     }
   },
   "scripts": {
