@@ -67,6 +67,12 @@ The roadmap is incremental. A phase is complete only after its acceptance criter
 - [ ] Review privacy, accessibility, and failure behavior.
 - [ ] Publish limitations, examples, changelog, and release notes.
 
+## Documentation review notes
+
+- Planned target identifiers and acceptance criteria are recorded in [TARGETS.md](docs/TARGETS.md). Only Electa is enabled in configuration.
+- The [dependency inventory](docs/DEPENDENCY-REVIEW.md) records the current manifest and CI dependencies. The final release audit remains open.
+- The [changelog](CHANGELOG.md) records the baseline and current limitations. Release hardening remains open.
+
 ## Completion rules
 - Never claim a feature is complete without implementation and tests.
 - Never silently translate unsupported syntax.
