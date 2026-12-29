@@ -29,6 +29,8 @@ The repository includes a starter .consoler.console configuration:
 
 The default target is Electa. The planned target set includes Electa, C, C++, and Rust. A target is only considered supported when its backend and tests are implemented. The config is a project file, not a browser-console setting. The loader currently accepts only version 1, source `consoler-js`, and target `electa`; unknown keys and unsupported targets are rejected.
 
+The planned target identifiers are `electa`, `c`, `cpp`, and `rust`. Only `electa` is accepted today. See [target planning](docs/TARGETS.md) for the release criteria.
+
 ## CLI
 
 After installing the package (or from this repository), translate a supported source file:
@@ -134,7 +136,7 @@ Requirements: Node.js 20 or newer.
 npm test
 ```
 
-There are no runtime dependencies. The minimal client API has Node.js tests under test/. Run them locally with `npm test`; The test suite includes unit tests, CLI filesystem-safety tests, authenticated HTTP receiver tests, and reference-runtime conformance tests in CI.
+There are no runtime dependencies. The minimal client API has Node.js tests under test/. Run them locally with `npm test`. The test suite includes unit tests, CLI filesystem-safety tests, authenticated HTTP receiver tests, and reference-runtime conformance tests in CI.
 
 ## Non-goal
 
