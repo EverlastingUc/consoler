@@ -52,6 +52,18 @@ test("CLI refuses to overwrite output unless --force is explicit", async (t) => 
   assert.notEqual(await readFile(path.join(cwd, "hello.el"), "utf8"), "keep-me");
 });
 
+test("CLI keeps a maximum-size Electa program within the lexer byte limit", async (t) => {
+  const cwd = await fixture(t);
+  // The encoder uses 65 initial increments, one emit per A, 55 decrements,
+  // then an emit and halt for the trailing line feed.
+  await writeFile(path.join(cwd, "boundary.js"), `console.log("${"A".repeat(1_048_576 - 122)}");`);
+  const result = run(cwd, ["translate", "boundary.js"]);
+  assert.equal(result.status, 0, result.stderr);
+  const generated = await readFile(path.join(cwd, "boundary.el"), "utf8");
+  assert.equal(Buffer.byteLength(generated), 1_048_576);
+  assert.match(generated, /^[0-9A-Za-z!?]+$/);
+});
+
 test("CLI accepts explicit config and output paths", async (t) => {
   const cwd = await fixture(t);
   await mkdir(path.join(cwd, "generated"));
