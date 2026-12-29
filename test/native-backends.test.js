@@ -4,7 +4,9 @@ import { spawnSync } from "node:child_process";
 import { mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { resolve } from "node:path";
+import { emitElecta } from "../src/translator/electa.js";
 import { parseConsoler } from "../src/translator/parser.js";
 import { emitC, emitCpp, emitRust } from "../src/translator/native.js";
 
@@ -31,7 +33,16 @@ for (const [target, ext, compiler, emit] of targets) {
     if (spawnSync(compiler, ["--version"]).status !== 0) return t.skip(compiler + " unavailable");
     const dir = await mkdtemp(path.join(os.tmpdir(), "consoler-native-"));
     t.after(() => rm(dir, {recursive: true, force: true}));
-    for (const [name, input, output] of [["text", program, expected], ["empty", parseConsoler(""), Buffer.alloc(0)]]) {
+    let reference = expected;
+    if (process.env.NEUTRON_PATH) {
+      const { parse } = await import(pathToFileURL(resolve(process.env.NEUTRON_PATH, "src/parser.js")).href);
+      const { execute } = await import(pathToFileURL(resolve(process.env.NEUTRON_PATH, "src/runtime.js")).href);
+      const result = execute(parse(emitElecta(program)));
+      assert.equal(result.status, "HALTED");
+      reference = Buffer.from(result.output);
+      assert.deepEqual(reference, expected);
+    }
+    for (const [name, input, output] of [["text", program, reference], ["empty", parseConsoler(""), Buffer.alloc(0)]]) {
       const source = path.join(dir, name + "." + ext);
       const binary = path.join(dir, name + (process.platform === "win32" ? ".exe" : ""));
       await writeFile(source, emit(input));

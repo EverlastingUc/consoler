@@ -112,7 +112,7 @@ export function createSignalReceiver({
 
     let limit;
     try {
-      limit = rateLimiter.consume(principal);
+      limit = await rateLimiter.consume(principal);
     } catch {
       return response(503, { error: "rate-limiter-unavailable" });
     }
@@ -123,7 +123,12 @@ export function createSignalReceiver({
       return response(429, { error: "rate-limited" }, { "retry-after": String(retryAfter) });
     }
 
-    const body = await readBoundedBody(request, maxBodyBytes);
+    let body;
+    try {
+      body = await readBoundedBody(request, maxBodyBytes);
+    } catch {
+      return response(400, { error: "invalid-request-body" });
+    }
     if (!body.ok) {
       return response(body.status, {
         error: body.status === 413 ? "payload-too-large" : "invalid-request-body"

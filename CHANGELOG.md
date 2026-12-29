@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- Optional atomic Redis-backed signal rate limiter and async receiver support.
+- Redis concurrency and expiry tests, and cross-target output comparisons.
 - Implement C, C++, and Rust output backends with CLI routing and byte-oriented output.
 - Add native backend tests and adversarial parser tests.
 - Track source locations incrementally in the parser.

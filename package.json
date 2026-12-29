@@ -39,6 +39,10 @@
     "./translator/native": {
       "types": "./src/translator/native.d.ts",
       "import": "./src/translator/native.js"
+    },
+    "./server/redis-rate-limit": {
+      "types": "./src/server/redis-rate-limit.d.ts",
+      "import": "./src/server/redis-rate-limit.js"
     }
   },
   "scripts": {

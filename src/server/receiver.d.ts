@@ -1,5 +1,5 @@
 import type { ConsolerServerSignal } from "./index.js";
-import type { SignalRateLimiter } from "./rate-limit.js";
+import type { SignalRateLimitResult } from "./rate-limit.js";
 
 export interface SignalReceiverContext {
   readonly principal: string;
@@ -8,7 +8,7 @@ export interface SignalReceiverOptions {
   /** Must authenticate using server-controlled credentials/session state. */
   authenticate: (request: Request) => string | null | Promise<string | null>;
   /** The principal passed to consume() must be the authenticated server identity. */
-  rateLimiter: Pick<SignalRateLimiter, "consume">;
+  rateLimiter: { consume: (principal: string) => SignalRateLimitResult | Promise<SignalRateLimitResult> };
   /** Persist or process the validated signal without granting privileges. */
   onSignal: (
     signal: Readonly<ConsolerServerSignal>,

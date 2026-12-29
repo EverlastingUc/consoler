@@ -69,7 +69,7 @@ The roadmap is incremental. A phase is complete only after its acceptance criter
 
 ## Documentation review notes
 
-- Planned target identifiers and acceptance criteria are recorded in [TARGETS.md](docs/TARGETS.md). Only Electa is enabled in configuration.
+- Target identifiers and acceptance criteria are recorded in [TARGETS.md](docs/TARGETS.md).
 - The [dependency inventory](docs/DEPENDENCY-REVIEW.md) records the current manifest and CI dependencies. The final release audit remains open.
 - The [changelog](CHANGELOG.md) records the baseline and current limitations. Release hardening remains open.
 
@@ -78,7 +78,8 @@ The roadmap is incremental. A phase is complete only after its acceptance criter
 - The current threat model and API contract were reviewed against the implemented client and receiver. Deployment-specific review remains open.
 - Native emitters and CLI routing are implemented. Compiler tests run in CI; confirm the new CI result before closing Phase 6.
 - Parser location tracking is incremental and deterministic adversarial tests are present. Confirm CI before closing the remaining parser checklist item.
-- Shared-store rate limiting and final release hardening remain open.
+- An optional Redis adapter and integration tests are implemented. Verify Redis CI before closing Phase 3.
+- The [release review](docs/RELEASE-REVIEW.md) records privacy, accessibility and failure behavior. Final release hardening remains open.
 
 ## Completion rules
 - Never claim a feature is complete without implementation and tests.

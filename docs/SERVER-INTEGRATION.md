@@ -35,7 +35,7 @@ if (!rate.allowed) {
 }
 ```
 
-This bounded in-memory fixed-window limiter is a single-process example only. It does not coordinate across workers, restarts, or multiple servers. Production deployments should use an atomic shared limiter (such as a gateway or shared datastore) keyed by a server-authenticated principal, with expiry and capacity controls.
+This bounded in-memory fixed-window limiter is a single-process example only. It does not coordinate across workers, restarts, or multiple servers. For multiple instances, use the [Redis adapter](SHARED-RATE-LIMIT.md) or an atomic gateway limiter keyed by a server-authenticated principal.
 
 ## Replay protection
 

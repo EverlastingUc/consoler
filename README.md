@@ -105,7 +105,7 @@ const receiveSignal = createSignalReceiver({
 // Mount receiveSignal on a POST route in the host framework.
 ```
 
-The receiver enforces POST, JSON content type, bounded body size, schema validation, authenticated-principal rate limiting, and generic failure responses. The application still owns CSRF/origin checks, authentication correctness, durable storage, retention, and distributed rate limiting. The in-memory limiter is single-process only.
+The receiver enforces POST, JSON content type, bounded body size, schema validation, authenticated-principal rate limiting, and generic failure responses. The application still owns CSRF/origin checks, authentication correctness, durable storage, retention, and distributed rate limiting. The in-memory limiter is single-process only. For a shared Redis deployment, see [shared rate limiting](docs/SHARED-RATE-LIMIT.md).
 
 ## Defensive client API (implemented baseline)
 
