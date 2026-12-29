@@ -1,0 +1,48 @@
+name: Publish Consoler v1.0.0
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_commit.message == 'Publish Consoler v1.0.0 release automation'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          main_sha=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')
+          test "$main_sha" = "$RELEASE_SHA"
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            echo "Release already exists"
+            exit 1
+          fi
+          if gh api "repos/$GH_REPO/git/ref/tags/v1.0.0" >/dev/null 2>&1; then
+            echo "Tag already exists; review before publishing"
+            exit 1
+          fi
+          gh release create v1.0.0 --target "$RELEASE_SHA" --title "Consoler v1.0.0" --notes-file - <<'NOTES'
+          First stable Consoler release.
+
+          ## Included
+          - Opt-in defensive signal API and validated server receiver.
+          - Redis shared rate limiting with failure handling.
+          - Translation-only CLI for Electa, C, C++ and Rust.
+          - Strict configuration, parser and backend conformance tests.
+
+          ## Limitations
+          Client signals are untrusted. Configure authentication, CSRF protection, Redis credentials and timeouts in the host application. Translation supports only console.log with string literals. Generated code is never executed by Consoler.
+          NOTES
