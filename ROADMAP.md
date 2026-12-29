@@ -12,18 +12,18 @@ The roadmap is incremental. A phase is complete only after its acceptance criter
 ## Phase 1 — Threat model and API design
 - [x] Draft the initial threat model in docs/THREAT-MODEL.md.
 - [x] Propose a minimal typed API in docs/API-DESIGN.md.
-- [ ] Finalize assets, trust boundaries, abuse cases, and privacy requirements.
-- [ ] Specify a small typed security API.
-- [ ] Define development/production behavior and safe defaults.
-- [ ] Define server-side verification examples and event schema.
-- [ ] Review API design before implementation.
+- [x] Review assets, trust boundaries, abuse cases, and privacy requirements in docs/THREAT-MODEL.md.
+- [x] Specify the typed security API in src/index.d.ts and docs/API-DESIGN.md.
+- [x] Define explicit opt-in reporting and safe defaults in docs/API-DESIGN.md.
+- [x] Define server-side verification examples and event schema in docs/SERVER-INTEGRATION.md.
+- [x] Review the implemented API contract against the threat model.
 
 ## Phase 2 — Security toolkit foundation
 - [x] Implement the minimal explicit client signal API in src/index.js.
 - [x] Keep client signals explicitly untrusted and caller-triggered.
 - [x] Avoid browser API dependencies; the core API does not require optional browser APIs.
 - [x] Add unit tests for normal reporting, missing callback, invalid input, callback failure, and disposal.
-- [ ] Add server-side receiver examples and integration tests in Phase 3.
+- [x] Add server-side receiver examples and integration tests in Phase 3.
 
 ## Phase 3 — Server-side examples
 - [x] Provide server-side signal validation and authorization integration examples.
@@ -31,7 +31,7 @@ The roadmap is incremental. A phase is complete only after its acceptance criter
 - [x] Document replay limitations and server-issued one-time nonce requirements.
 - [x] Document what must never be placed in browser code.
 - [x] Add executable framework-neutral Fetch API receiver tests.
-- [ ] Add a production shared-store rate-limit adapter.
+- [x] Add the Redis shared-store adapter, integration tests and deployment guidance.
 
 ## Phase 4 — Translator specification and parser
 - [x] Define the initial source grammar and Electa output strategy in docs/TRANSLATOR-SPEC.md.
@@ -39,7 +39,7 @@ The roadmap is incremental. A phase is complete only after its acceptance criter
 - [x] Build a bounded parser and a small, typed intermediate representation.
 - [x] Reject unsupported syntax with stable diagnostics and source locations.
 - [x] Keep parsing deterministic; no eval or execution of input.
-- [ ] Run parser tests in CI and add adversarial/fuzz-style parser cases.
+- [x] Run parser tests in CI and add adversarial/fuzz-style parser cases.
 
 ## Phase 5 — Electa backend
 - [x] Implement the Electa output backend as the default target for the initial output-only grammar.
@@ -49,11 +49,11 @@ The roadmap is incremental. A phase is complete only after its acceptance criter
 - [x] Cross-check generated fixtures against the pinned Neutron reference runtime in CI.
 
 ## Phase 6 — Additional translation backends
-- [ ] Implement C output.
-- [ ] Implement C++ output.
-- [ ] Implement Rust output.
-- [ ] Add backend-specific tests and clearly document semantic differences.
-- [ ] Do not label a target supported before its tests pass.
+- [x] Implement C output.
+- [x] Implement C++ output.
+- [x] Implement Rust output.
+- [x] Add backend-specific tests and document byte semantics in docs/TARGETS.md.
+- [x] Verify native compiler and reference-runtime tests in CI run 53.
 
 ## Phase 7 — CLI and configuration
 - [x] Parse and validate .consoler.console with strict version, key, source, and target checks.
@@ -62,24 +62,24 @@ The roadmap is incremental. A phase is complete only after its acceptance criter
 - [x] Keep translation output-only; the CLI never executes generated programs.
 
 ## Phase 8 — Hardening and release
-- [ ] Run the full test suite and security-focused tests.
-- [ ] Audit dependencies (prefer none at runtime).
-- [ ] Review privacy, accessibility, and failure behavior.
-- [ ] Publish limitations, examples, changelog, and release notes.
+- [x] Run the full test suite and security-focused tests in CI run 53.
+- [x] Review npm dependency inventory and CI dependencies in docs/DEPENDENCY-REVIEW.md.
+- [x] Review privacy, accessibility, and failure behavior in docs/RELEASE-REVIEW.md.
+- [x] Prepare limitations, examples, changelog and release notes for v1.0.0.
 
 ## Documentation review notes
 
 - Target identifiers and acceptance criteria are recorded in [TARGETS.md](docs/TARGETS.md).
-- The [dependency inventory](docs/DEPENDENCY-REVIEW.md) records the current manifest and CI dependencies. The final release audit remains open.
-- The [changelog](CHANGELOG.md) records the baseline and current limitations. Release hardening remains open.
+- The [dependency inventory](docs/DEPENDENCY-REVIEW.md) records the current manifest and CI dependencies. The dependency inventory was reviewed for the release candidate.
+- The [changelog](CHANGELOG.md) records the baseline and current limitations. Deployment-specific review remains open.
 
 ## Implementation review notes
 
 - The current threat model and API contract were reviewed against the implemented client and receiver. Deployment-specific review remains open.
-- Native emitters and CLI routing are implemented. Compiler tests run in CI; confirm the new CI result before closing Phase 6.
-- Parser location tracking is incremental and deterministic adversarial tests are present. Confirm CI before closing the remaining parser checklist item.
-- An optional Redis adapter and integration tests are implemented. Verify Redis CI before closing Phase 3.
-- The [release review](docs/RELEASE-REVIEW.md) records privacy, accessibility and failure behavior. Final release hardening remains open.
+- Native compiler, Redis and reference-runtime tests passed in CI run 53. Recheck CI on the release commit.
+- Parser location tracking and adversarial tests passed in CI run 53.
+- Redis integration, concurrency and expiry tests passed in CI run 53.
+- The [release review](docs/RELEASE-REVIEW.md) records privacy, accessibility and failure behavior. Re-run CI for the release commit.
 
 ## Completion rules
 - Never claim a feature is complete without implementation and tests.

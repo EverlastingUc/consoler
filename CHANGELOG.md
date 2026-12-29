@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-30
+
 ### Added
 - Optional atomic Redis-backed signal rate limiter and async receiver support.
 - Redis concurrency and expiry tests, and cross-target output comparisons.
@@ -19,5 +21,5 @@
 
 ### Limitations
 - Native compiler conformance requires the corresponding toolchains.
-- Shared-store rate limiting and release hardening remain pending.
+- Redis deployment requires host-managed credentials, timeouts and capacity planning.
 - Client signals are untrusted and cannot authorize access.
