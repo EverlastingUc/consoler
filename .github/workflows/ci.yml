@@ -50,3 +50,29 @@ jobs:
         env:
           REDIS_TEST_PORT: "6379"
           NEUTRON_PATH: ${{ github.workspace }}/neutron
+
+  electa-compatibility:
+    name: Electa CLI Node ${{ matrix.node-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node-version: [22, 24, 26]
+    steps:
+      - name: Check out Consoler
+        uses: actions/checkout@v4
+      - name: Check out released Neutron
+        uses: actions/checkout@v4
+        with:
+          repository: EverlastingUc/Neutron
+          ref: f2a96aed84eff634026135124c09ccc14ebe2307
+          path: neutron
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Verify CLI interoperability
+        run: node --test test/electa-reference.integration.test.js
+        env:
+          NEUTRON_PATH: ${{ github.workspace }}/neutron
