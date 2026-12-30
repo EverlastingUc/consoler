@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-30
+
+- Add bounded static source mode for deterministic variables, expressions, functions, conditions and loops.
+- Add Python 3 and Node.js JavaScript output targets.
+- Add optional origin policy and bounded one-time nonce store for signal replay resistance.
+- Protect CLI input and configuration paths, use bounded strict UTF-8 reads and stage forced output replacement.
+- Add static source, native output and receiver regression tests. Existing literal source mode remains compatible.
+
 ## [1.1.0] - 2026-12-30
 
 ### Added

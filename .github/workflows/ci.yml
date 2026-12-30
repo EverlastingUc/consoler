@@ -45,6 +45,7 @@ jobs:
           cc --version
           c++ --version
           rustc --version
+          python3 --version
       - name: Run test suite
         run: npm test
         env:

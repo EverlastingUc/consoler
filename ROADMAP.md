@@ -86,3 +86,16 @@ The roadmap is incremental. A phase is complete only after its acceptance criter
 - Never silently translate unsupported syntax.
 - Never treat browser-side checks or client-reported signals as authoritative security controls.
 - Work directly on main; do not create feature branches unless the repository owner explicitly changes this instruction.
+
+
+## Phase 9 — Extended translation and receiver controls
+
+- [x] Preserve the legacy literal source mode.
+- [x] Implement deterministic static source mode with explicit limits and diagnostics.
+- [x] Add Python and Node.js JavaScript byte output.
+- [x] Add optional origin policy and one-time nonce receiver integration.
+- [x] Add bounded input reading and protect source and config paths.
+- [x] Add unit and integration tests covering new features.
+- [ ] Confirm release commit CI, including Rust and Redis integration on provisioned runners.
+
+Full JavaScript semantics, runtime input, dynamic target programs and host APIs remain outside the documented compiler subset. A production deployment still needs host-owned authentication and storage.

@@ -16,6 +16,10 @@ export interface SignalReceiverOptions {
   ) => void | Promise<void>;
   /** Maximum request body size in bytes. Defaults to 4096. */
   maxBodyBytes?: number;
+  /** Optional host-defined request origin/CSRF policy. */
+  authorizeOrigin?: (request: Request) => boolean | Promise<boolean>;
+  /** Optional atomic, server-issued nonce consumption. */
+  nonceStore?: { consume(principal: string, token: string): boolean | Promise<boolean> };
 }
 
 /** Create a Fetch API POST handler; authentication and CSRF/origin policy remain application-owned. */

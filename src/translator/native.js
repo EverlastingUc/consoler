@@ -63,3 +63,15 @@ export function emitRust(program) {
     "    out.write_all(data)?;", "    out.flush()", "}"
   ].join("\n");
 }
+
+/** Python 3 and Node.js output programs use encoded byte literals. */
+export function emitPython(program) {
+  const hex = Buffer.from(outputBytes(program)).toString("hex");
+  return ["import sys", `sys.stdout.buffer.write(bytes.fromhex("${hex}"))`, "sys.stdout.buffer.flush()"].join("\n");
+}
+
+export function emitJavaScript(program) {
+  const hex = Buffer.from(outputBytes(program)).toString("hex");
+  return `process.stdout.write(Buffer.from("${hex}", "hex"));
+`;
+}

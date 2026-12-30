@@ -11,7 +11,7 @@ These parts share the Consoler project but do not share security responsibilitie
 
 ## Status
 
-Implemented baseline: the explicit client signal API, server-side signal validation, a bounded single-process rate limiter, the consoler-js parser, and the Electa output backend are in place. The translator currently supports only console.log with string literals. A strict v1 configuration loader and a translation-only CLI are implemented. C/C++/Rust backends emit source for the same output-only subset. Generated Electa programs are checked against the Neutron reference runtime in CI. See ROADMAP.md.
+Version 1.2 adds Python and Node.js JavaScript targets, a bounded static source mode with variables, functions, conditions and loops, and optional one-time nonce and request-origin validation. The existing literal output parser remains supported. Generated Electa programs are checked against the Neutron reference runtime in CI. See ROADMAP.md and the [static source specification](docs/STATIC-SOURCE.md).
 
 ## Configuration
 
@@ -27,9 +27,9 @@ The repository includes a starter .consoler.console configuration:
 }
 ```
 
-The default target is Electa. The planned target set includes Electa, C, C++, and Rust. A target is only considered supported when its backend and tests are implemented. The config is a project file, not a browser-console setting. The loader accepts version 1, source `consoler-js`, and targets `electa`, `c`, `cpp`, and `rust`; unknown keys and unsupported targets are rejected.
+The default target is Electa. Configuration version 1 supports source modes `consoler-js` and `consoler-js-static`. Unknown keys and unsupported targets are rejected.
 
-The supported target identifiers are `electa`, `c`, `cpp`, and `rust`. See [translation targets](docs/TARGETS.md) for output extensions and semantics.
+The supported target identifiers are `electa`, `c`, `cpp`, `rust`, `python`, and `javascript`. See [translation targets](docs/TARGETS.md) for output extensions and semantics.
 
 ## CLI
 
@@ -39,7 +39,7 @@ After installing the package (or from this repository), translate a supported so
 consoler translate hello.js
 ```
 
-This reads `.consoler.console` from the current working directory and writes `hello.el`, `hello.c`, `hello.cpp`, or `hello.rs` beside the input according to the target. Use `--config path` to select another config and `--out path` to choose the output path. Existing output is never overwritten unless `--force` is supplied.
+This reads `.consoler.console` from the current working directory and writes `hello.el`, `hello.c`, `hello.cpp`, `hello.rs`, `hello.py`, or `hello.translated.js` beside the input according to the target. Use `--config path` to select another config and `--out path` to choose the output path. Existing output is never overwritten unless `--force` is supplied.
 
 ```sh
 consoler translate hello.js --config ./project.console --out ./build/hello.el
@@ -66,9 +66,26 @@ int main() {
 }
 ```
 
-The current parser accepts only the output-only grammar in docs/TRANSLATOR-SPEC.md. The Electa backend emits encoded .el source from the parsed program; it does not execute it. Unsupported syntax produces a diagnostic rather than guessed output. C++ is available using `"target": "cpp"`.
+The legacy parser accepts the literal output grammar in docs/TRANSLATOR-SPEC.md. The opt-in static source mode resolves bounded deterministic programs into an output program. It does not preserve the original control flow in the emitted source and cannot translate arbitrary JavaScript, runtime input, imports, objects, or host APIs. The Electa backend emits encoded .el source from the parsed program; it does not execute it. Unsupported syntax produces a diagnostic rather than guessed output. C++ is available using `"target": "cpp"`.
 
 Consoler will **not** intercept or replace the browser's native DevTools console. Use its own CLI/API workflow to translate source files.
+
+## Static source example
+
+Select `"source": "consoler-js-static"` in the configuration and choose any supported target.
+
+```js
+function double(n) { return n * 2; }
+let total = 0;
+for (let i = 1; i <= 3; i++) {
+  total = total + double(i);
+}
+if (total === 12) {
+  console.log("Total: " + total);
+}
+```
+
+The output is equivalent to printing `Total: 12` followed by LF. See [static source mode](docs/STATIC-SOURCE.md) for supported syntax, limits and semantics.
 
 ## Security principles
 
@@ -105,7 +122,7 @@ const receiveSignal = createSignalReceiver({
 // Mount receiveSignal on a POST route in the host framework.
 ```
 
-The receiver enforces POST, JSON content type, bounded body size, schema validation, authenticated-principal rate limiting, and generic failure responses. The application still owns CSRF/origin checks, authentication correctness, durable storage, retention, and distributed rate limiting. The in-memory limiter is single-process only. For a shared Redis deployment, see [shared rate limiting](docs/SHARED-RATE-LIMIT.md).
+The receiver enforces POST, JSON content type, bounded body size, schema validation, authenticated-principal rate limiting, and generic failure responses. Optional origin checks and atomic nonce consumption can be enabled in the receiver. See [nonce integration](docs/NONCE-INTEGRATION.md). The host owns authentication, the concrete origin/CSRF policy, nonce issuance, durable storage, retention, and distributed rate limiting. The in-memory limiter is single-process only. For a shared Redis deployment, see [shared rate limiting](docs/SHARED-RATE-LIMIT.md).
 
 ## Defensive client API (implemented baseline)
 

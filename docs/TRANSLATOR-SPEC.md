@@ -4,7 +4,7 @@
 
 ## 1. Purpose
 
-Consoler translates a small, documented JavaScript-like input language called `consoler-js` into source code for a selected target. Version 1 supports Electa, C, C++, and Rust. Electa is the default.
+Consoler translates a small, documented JavaScript-like input language called `consoler-js` into source code for a selected target. The literal source mode supports Electa, C, C++, Rust, Python and Node.js JavaScript. Electa is the default.
 
 This is a source-to-source compiler, not a browser DevTools replacement and not a runtime security mechanism.
 
@@ -73,7 +73,7 @@ The project configuration file is `.consoler.console`, encoded as UTF-8 JSON:
 
 Rules:
 - version must equal 1.
-- source must equal `consoler-js` for this initial grammar.
+- source must equal `consoler-js` for this grammar or `consoler-js-static` for the opt-in [static mode](STATIC-SOURCE.md).
 - target must be one of the implemented backend identifiers.
 - The target is required. The starter configuration selects `electa`.
 - Unknown keys and invalid values must produce clear configuration errors.
@@ -99,3 +99,7 @@ followed by LF. This preserves embedded NUL and avoids source-language
 escaping differences. C and C++ set binary stdout on Windows. Write or
 flush failures cause a nonzero exit. Native output is limited to 1 MiB.
 The translator never invokes a compiler or runs generated programs.
+
+## Extended static mode
+
+The separate static source mode has its own grammar and resource limits. It produces the same output IR and preserves only the deterministic output behavior of supported closed programs. See [STATIC-SOURCE.md](STATIC-SOURCE.md).

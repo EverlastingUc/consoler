@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 export const DEFAULT_CONFIG_FILE = ".consoler.console";
-const ALLOWED_TARGETS = new Set(["electa", "c", "cpp", "rust"]);
+const ALLOWED_TARGETS = new Set(["electa", "c", "cpp", "rust", "python", "javascript"]);
 
 export class ConsolerConfigError extends Error {
   constructor(code, message, filePath = DEFAULT_CONFIG_FILE, options = {}) {
@@ -89,10 +89,10 @@ export function parseConfig(source, { filePath = DEFAULT_CONFIG_FILE } = {}) {
     filePath
   );
 
-  if (config.translation.source !== "consoler-js") {
+  if (!["consoler-js", "consoler-js-static"].includes(config.translation.source)) {
     throw new ConsolerConfigError(
       "CFG_UNSUPPORTED_SOURCE",
-      'Only the "consoler-js" source language is currently supported.',
+      'Source must be consoler-js or consoler-js-static.',
       filePath
     );
   }
@@ -100,7 +100,7 @@ export function parseConfig(source, { filePath = DEFAULT_CONFIG_FILE } = {}) {
       !ALLOWED_TARGETS.has(config.translation.target)) {
     throw new ConsolerConfigError(
       "CFG_UNSUPPORTED_TARGET",
-      'Target must be one of: electa, c, cpp, rust.',
+      'Target must be one of: electa, c, cpp, rust, python, javascript.',
       filePath
     );
   }
@@ -108,7 +108,7 @@ export function parseConfig(source, { filePath = DEFAULT_CONFIG_FILE } = {}) {
   return Object.freeze({
     version: 1,
     translation: Object.freeze({
-      source: "consoler-js",
+      source: config.translation.source,
       target: config.translation.target
     })
   });

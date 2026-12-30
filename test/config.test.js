@@ -34,7 +34,7 @@ test("parseConfig rejects malformed JSON with a stable error code", () => {
 test("parseConfig rejects unsupported versions, keys, source and targets", () => {
   const cases = [
     [valid.replace('"version":1', '"version":2'), "CFG_UNSUPPORTED_VERSION"],
-    [valid.replace('"target":"electa"', '"target":"python"'), "CFG_UNSUPPORTED_TARGET"],
+    [valid.replace('"target":"electa"', '"target":"unknown"'), "CFG_UNSUPPORTED_TARGET"],
     [valid.replace('"consoler-js"', '"javascript"'), "CFG_UNSUPPORTED_SOURCE"],
     [valid.replace('"version":1', '"version":1,"extra":true'), "CFG_UNKNOWN_KEY"],
     [valid.replace('"source":"consoler-js",', '"source":"consoler-js","extra":true,'), "CFG_UNKNOWN_KEY"]
@@ -74,7 +74,7 @@ test("loadConfig reports a missing config file", async (t) => {
 });
 
 test("accepts each implemented target", () => {
-  for (const target of ["electa", "c", "cpp", "rust"]) {
+  for (const target of ["electa", "c", "cpp", "rust", "python", "javascript"]) {
     const config = parseConfig(JSON.stringify({version: 1, translation: {source: "consoler-js", target}}));
     assert.equal(config.translation.target, target);
   }

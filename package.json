@@ -1,6 +1,6 @@
 {
   "name": "consoler",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Defensive application-security toolkit and explicit source-to-source translator",
   "type": "module",
@@ -47,6 +47,14 @@
     "./server/redis-rate-limit": {
       "types": "./src/server/redis-rate-limit.d.ts",
       "import": "./src/server/redis-rate-limit.js"
+    },
+    "./translator/static": {
+      "types": "./src/translator/static.d.ts",
+      "import": "./src/translator/static.js"
+    },
+    "./server/nonce": {
+      "types": "./src/server/nonce.d.ts",
+      "import": "./src/server/nonce.js"
     }
   },
   "scripts": {

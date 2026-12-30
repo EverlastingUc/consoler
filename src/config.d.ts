@@ -9,8 +9,8 @@ export declare class ConsolerConfigError extends Error {
 export interface ConsolerConfig {
   readonly version: 1;
   readonly translation: Readonly<{
-    source: "consoler-js";
-    target: "electa" | "c" | "cpp" | "rust";
+    source: "consoler-js" | "consoler-js-static";
+    target: "electa" | "c" | "cpp" | "rust" | "python" | "javascript";
   }>;
 }
 

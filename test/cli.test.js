@@ -107,3 +107,13 @@ test("CLI reports the package version without loading configuration", async (t) 
     assert.equal(result.stdout, `Consoler ${manifest.version}\n`);
   }
 });
+
+test("CLI prevents overwriting configuration and rejects malformed UTF-8", async (t) => {
+  const cwd = await fixture(t);
+  await writeFile(path.join(cwd,"input.js"),'console.log("ok");');
+  const result=run(cwd,["translate","input.js","--out",".consoler.console","--force"]);
+  assert.equal(result.status,1);
+  assert.equal(await readFile(path.join(cwd,".consoler.console"),"utf8"),config);
+  await writeFile(path.join(cwd,"bad.js"),Buffer.from([0xff]));
+  assert.equal(run(cwd,["translate","bad.js"]).status,1);
+});

@@ -61,7 +61,9 @@ export function createSignalReceiver({
   authenticate,
   rateLimiter,
   onSignal,
-  maxBodyBytes = 4096
+  maxBodyBytes = 4096,
+  authorizeOrigin,
+  nonceStore
 } = {}) {
   if (typeof authenticate !== "function") {
     throw new TypeError("authenticate must be a function.");
@@ -80,6 +82,13 @@ export function createSignalReceiver({
     throw new TypeError("maxBodyBytes must be a safe integer between 1 and 1048576.");
   }
 
+  if (authorizeOrigin !== undefined && typeof authorizeOrigin !== "function") {
+    throw new TypeError("authorizeOrigin must be a function.");
+  }
+  if (nonceStore !== undefined && (!nonceStore || typeof nonceStore.consume !== "function")) {
+    throw new TypeError("nonceStore must provide consume(principal, token).");
+  }
+
   return async function handleSignalRequest(request) {
     if (
       request === null ||
@@ -94,6 +103,14 @@ export function createSignalReceiver({
     }
     if (!JSON_CONTENT_TYPE.test(request.headers.get("content-type") ?? "")) {
       return response(415, { error: "content-type-must-be-application-json" });
+    }
+
+    if (authorizeOrigin) {
+      try {
+        if (await authorizeOrigin(request) !== true) return response(403, { error: "origin-rejected" });
+      } catch {
+        return response(503, { error: "origin-policy-unavailable" });
+      }
     }
 
     let principal;
@@ -144,6 +161,17 @@ export function createSignalReceiver({
     const validation = validateConsolerSignal(payload);
     if (!validation.ok) {
       return response(400, { error: "invalid-signal", reason: validation.reason });
+    }
+
+    if (nonceStore) {
+      try {
+        const token = request.headers.get("x-consoler-nonce");
+        if (!token || await nonceStore.consume(principal, token) !== true) {
+          return response(409, { error: "invalid-or-used-nonce" });
+        }
+      } catch {
+        return response(503, { error: "nonce-store-unavailable" });
+      }
     }
 
     try {

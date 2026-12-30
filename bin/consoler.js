@@ -1,12 +1,45 @@
 #!/usr/bin/env node
-import { readFile, writeFile } from "node:fs/promises";
+import { open, writeFile, realpath, mkdtemp, rename, rm } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadConfig } from "../src/config.js";
 import { parseConsoler } from "../src/translator/parser.js";
-import { emitC, emitCpp, emitRust } from "../src/translator/native.js";
+import { emitC, emitCpp, emitRust, emitPython, emitJavaScript } from "../src/translator/native.js";
+import { compileStaticConsoler } from "../src/translator/static.js";
 import { emitElecta } from "../src/translator/electa.js";
+
+async function readSource(inputPath) {
+  const handle=await open(inputPath,"r");
+  try {
+    const info=await handle.stat();
+    if(!info.isFile()||info.size>1_048_576)throw new Error("Input must be a regular file within 1 MiB.");
+    const buffer=Buffer.alloc(1_048_577);
+    let offset=0;
+    while(offset<buffer.length){
+      const {bytesRead}=await handle.read(buffer,offset,buffer.length-offset,null);
+      if(!bytesRead)break;
+      offset+=bytesRead;
+    }
+    if(offset>1_048_576)throw new Error("Input exceeds the 1 MiB limit.");
+    return new TextDecoder("utf-8",{fatal:true}).decode(buffer.subarray(0,offset));
+  } finally {await handle.close();}
+}
+
+async function canonicalDestination(outputPath) {
+  const parent=await realpath(path.dirname(outputPath));
+  return path.join(parent,path.basename(outputPath));
+}
+
+async function writeOutput(outputPath, content, force) {
+  if(!force)return writeFile(outputPath,content,{encoding:"utf8",flag:"wx"});
+  const temp=await mkdtemp(path.join(path.dirname(outputPath),".consoler-"));
+  try {
+    const staged=path.join(temp,"output");
+    await writeFile(staged,content,{encoding:"utf8",flag:"wx"});
+    await rename(staged,outputPath);
+  } finally {await rm(temp,{recursive:true,force:true});}
+}
 
 const VERSION = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -18,7 +51,7 @@ function usage() {
     "  consoler translate <input.js> [--config <path>] [--out <path>] [--force]",
     "  consoler --version",
     "",
-    "The current source grammar supports console.log with string literals only.",
+    "Choose consoler-js for literal output or consoler-js-static for bounded deterministic programs.",
     "Translation writes source for the configured target; it never executes generated code.",
     "Existing output files are preserved unless --force is supplied."
   ].join("\n");
@@ -78,21 +111,26 @@ export async function runCli(args = process.argv.slice(2), cwd = process.cwd()) 
 
   const config = await loadConfig({ cwd, configPath: options.configPath });
   const inputPath = path.resolve(cwd, options.input);
-  const extension = { electa: "el", c: "c", cpp: "cpp", rust: "rs" }[config.translation.target];
+  const extension = { electa: "el", c: "c", cpp: "cpp", rust: "rs", python: "py", javascript: "js" }[config.translation.target];
   const outputPath = path.resolve(
     cwd,
     options.output ?? path.join(
       path.dirname(options.input),
-      `${path.parse(options.input).name || "output"}.${extension}`
+      `${path.parse(options.input).name || "output"}${path.extname(options.input) === "." + extension ? ".translated" : ""}.${extension}`
     )
   );
 
-  if (inputPath === outputPath) {
-    throw new Error("Output path must not be the same as the input path.");
+  const destination = await canonicalDestination(outputPath);
+  const inputReal = await realpath(inputPath);
+  const configReal = await realpath(path.resolve(cwd, options.configPath));
+  const pathKey = p => process.platform === "win32" ? p.toLowerCase() : p;
+  if ([inputReal, configReal, inputPath, path.resolve(cwd, options.configPath)].some(p => pathKey(p) === pathKey(destination))) {
+    throw new Error("Output path must not be the same as the input or configuration path.");
   }
 
-  const source = await readFile(inputPath, "utf8");
-  const program = parseConsoler(source);
+  const source = await readSource(inputPath);
+  const program = config.translation.source === "consoler-js-static"
+    ? compileStaticConsoler(source) : parseConsoler(source);
   let generated;
   switch (config.translation.target) {
     case "electa":
@@ -101,6 +139,8 @@ export async function runCli(args = process.argv.slice(2), cwd = process.cwd()) 
     case "c": generated = emitC(program); break;
     case "cpp": generated = emitCpp(program); break;
     case "rust": generated = emitRust(program); break;
+    case "python": generated = emitPython(program); break;
+    case "javascript": generated = emitJavaScript(program); break;
     default:
       throw new Error(`No backend is implemented for "${config.translation.target}".`);
   }
@@ -109,10 +149,7 @@ export async function runCli(args = process.argv.slice(2), cwd = process.cwd()) 
     // Electa's lexer counts whitespace toward its 1 MiB source limit.
     const terminator = config.translation.target === "electa" && generated.length === 1_048_576
       ? "" : "\n";
-    await writeFile(outputPath, generated + terminator, {
-      encoding: "utf8",
-      flag: options.force ? "w" : "wx"
-    });
+    await writeOutput(destination, generated + terminator, options.force);
   } catch (error) {
     if (error.code === "EEXIST") {
       throw new Error(
@@ -133,7 +170,7 @@ if (invokedPath === fileURLToPath(import.meta.url)) {
   runCli().then(
     (code) => { process.exitCode = code; },
     (error) => {
-      process.stderr.write(`Consoler: ${error.message}\n`);
+      process.stderr.write(`Consoler: ${error.code ?? ""}${error.line ? " at " + error.line + ":" + error.column : ""} ${error.message}\n`);
       process.exitCode = 1;
     }
   );
