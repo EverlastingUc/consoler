@@ -56,6 +56,7 @@ test("generated Electa respects the reference alphabet and exact fuel boundary",
   assert.deepEqual(Buffer.from(complete.output), Buffer.from(values.join("\n") + "\n"));
   const limited = execute(parsed, { fuel: generated.length - 1 });
   assert.equal(limited.status, "FUEL");
+  assert.throws(() => parse("0".repeat(1_048_577)), error => error.code === "E005");
 });
 
 test("Consoler CLI output runs through the released Electa CLI with canonical bytes", {
