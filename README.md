@@ -29,7 +29,7 @@ The repository includes a starter .consoler.console configuration:
 
 The default target is Electa. The planned target set includes Electa, C, C++, and Rust. A target is only considered supported when its backend and tests are implemented. The config is a project file, not a browser-console setting. The loader accepts version 1, source `consoler-js`, and targets `electa`, `c`, `cpp`, and `rust`; unknown keys and unsupported targets are rejected.
 
-The planned target identifiers are `electa`, `c`, `cpp`, and `rust`. Only `electa` is accepted today. See [target planning](docs/TARGETS.md) for the release criteria.
+The supported target identifiers are `electa`, `c`, `cpp`, and `rust`. See [translation targets](docs/TARGETS.md) for output extensions and semantics.
 
 ## CLI
 
