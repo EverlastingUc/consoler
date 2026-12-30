@@ -96,6 +96,6 @@ The roadmap is incremental. A phase is complete only after its acceptance criter
 - [x] Add optional origin policy and one-time nonce receiver integration.
 - [x] Add bounded input reading and protect source and config paths.
 - [x] Add unit and integration tests covering new features.
-- [ ] Confirm release commit CI, including Rust and Redis integration on provisioned runners.
+- [x] Confirm implementation CI, including Rust and Redis integration. [CI run 52763248469](https://github.com/EverlastingUc/consoler/actions/runs/52763248469) passed all nine jobs; each full suite passed 94 tests with no skips.
 
 Full JavaScript semantics, runtime input, dynamic target programs and host APIs remain outside the documented compiler subset. A production deployment still needs host-owned authentication and storage.
