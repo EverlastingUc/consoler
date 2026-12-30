@@ -73,6 +73,6 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - name: Verify CLI interoperability
-        run: node --test test/electa-reference.integration.test.js
+        run: node --test test/electa-reference.integration.test.js test/neutron-security-compat.test.js
         env:
           NEUTRON_PATH: ${{ github.workspace }}/neutron
