@@ -1,6 +1,6 @@
 # Defensive API Design
 
-**Status:** The minimal client API and framework-neutral server validation/rate-limit reference utilities are implemented. A framework-neutral Fetch API receiver and executable HTTP-boundary tests are implemented. A production shared-store rate-limit adapter remains future work.
+**Status:** The client API, server validation, Fetch API receiver, bounded local limiter and Redis shared-store adapter are implemented. See [Neutron compatibility](NEUTRON-COMPATIBILITY.md) for explicit conversion of the embedded signal format.
 
 ## 1. Design constraints
 
@@ -89,7 +89,7 @@ A signal must never grant access, bypass validation, or trigger destructive/puni
 
 Optional server entry points are exported as `consoler/server`, `consoler/server/rate-limit`, and `consoler/server/receiver`. The receiver enforces POST, JSON content type, bounded request bodies, authentication through an application-supplied callback, strict signal validation, and an application-supplied rate limiter. It accepts an application callback for persistence. The bundled fixed-window limiter is bounded but single-process only. The limiter requires a server-authenticated principal. It is not distributed and is not a replacement for a production shared-store or gateway limiter. Client timestamps are never proof of freshness; applications needing replay resistance must use server-issued, session-bound, one-time nonces.
 
-The receiver does not implement application authentication, CSRF/origin policy, durable storage, or distributed rate limiting. Mount it only behind the host application's correctly configured authentication and request-origin protections. It never treats a signal as authorization evidence.
+The receiver does not implement application authentication, CSRF/origin policy, or durable storage. Supply a shared limiter for distributed deployments. Mount it only behind the host application's correctly configured authentication and request-origin protections. It never treats a signal as authorization evidence.
 
 ## 8. Acceptance tests
 
@@ -104,4 +104,4 @@ The implementation must test:
 
 ## 9. Review decision
 
-The implemented contract uses explicit reporting and a separate server receiver. The client callback is optional, invalid signal fields are rejected when reporting is enabled, and callback exceptions are contained. No environment is inferred and no transport is automatic. Distributed rate limiting and deployment-specific privacy review remain open.
+The implemented contract uses explicit reporting and a separate server receiver. The client callback is optional, invalid signal fields are rejected when reporting is enabled, and callback exceptions are contained. No environment is inferred and no transport is automatic. Deployment-specific privacy review remains the host application's responsibility.
