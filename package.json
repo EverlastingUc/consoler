@@ -1,6 +1,6 @@
 {
   "name": "consoler",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Defensive application-security toolkit and explicit source-to-source translator",
   "type": "module",
@@ -8,6 +8,10 @@
     "node": ">=20"
   },
   "exports": {
+    "./compat/neutron": {
+      "types": "./src/compat/neutron.d.ts",
+      "import": "./src/compat/neutron.js"
+    },
     ".": {
       "types": "./src/index.d.ts",
       "import": "./src/index.js"
