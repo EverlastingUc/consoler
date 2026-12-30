@@ -4,7 +4,7 @@
 
 ## 1. Purpose
 
-Consoler translates a small, documented JavaScript-like input language called `consoler-js` into source code for a selected target. The first target is Electa. Later targets may include C, C++, and Rust.
+Consoler translates a small, documented JavaScript-like input language called `consoler-js` into source code for a selected target. Version 1 supports Electa, C, C++, and Rust. Electa is the default.
 
 This is a source-to-source compiler, not a browser DevTools replacement and not a runtime security mechanism.
 
@@ -47,7 +47,7 @@ The Electa machine starts with a zeroed data tape and key zero. To emit each UTF
 4. Encode each opcode as source symbol S = opcode XOR key, then map S through the exact Electa source alphabet.
 5. Append an encoded HALT instruction.
 
-The encoder must be tested against the Electa interpreter. Unit tests decode the emitted output-only instruction subset and check byte-for-byte output. CI also runs generated fixtures through the pinned Neutron reference parser and runtime. Generated Electa source is capped at 1 MiB of symbols.
+The encoder must be tested against the Electa interpreter. Unit tests decode the emitted output-only instruction subset and check byte-for-byte output. CI also runs generated fixtures through the pinned Neutron v1.0.0 reference parser and runtime. Generated Electa source is capped at 1 MiB of symbols. The CLI omits its trailing source newline when that newline would exceed the lexer limit.
 
 ## 5. Output and execution boundary
 
