@@ -141,3 +141,7 @@ There are no runtime dependencies. The minimal client API has Node.js tests unde
 ## Non-goal
 
 No client-side library can make hacking impossible. Consoler aims to make secure application design easier and to provide honest, limited signals—not to replace server-side security controls.
+
+## Neutron compatibility
+
+Consoler 1.1 adds an opt-in adapter for Neutron v1.0.0's embedded signal format. See [Neutron compatibility](docs/NEUTRON-COMPATIBILITY.md) for explicit mapping and server trust boundaries. The CI matrix checks the pinned Neutron release on Linux and Windows.
