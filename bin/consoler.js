@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { readFile, writeFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadConfig } from "../src/config.js";
@@ -7,12 +8,15 @@ import { parseConsoler } from "../src/translator/parser.js";
 import { emitC, emitCpp, emitRust } from "../src/translator/native.js";
 import { emitElecta } from "../src/translator/electa.js";
 
+const VERSION = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
+
 function usage() {
   return [
     "Consoler — explicit source-to-source translation",
     "",
     "Usage:",
     "  consoler translate <input.js> [--config <path>] [--out <path>] [--force]",
+    "  consoler --version",
     "",
     "The current source grammar supports console.log with string literals only.",
     "Translation writes source for the configured target; it never executes generated code.",
@@ -21,6 +25,9 @@ function usage() {
 }
 
 function parseArguments(args) {
+  if (args.length === 1 && (args[0] === "--version" || args[0] === "-v")) {
+    return { version: true };
+  }
   if (args.length === 0 || args[0] === "--help" || args[0] === "-h") {
     return { help: true };
   }
@@ -60,6 +67,10 @@ function parseArguments(args) {
 
 export async function runCli(args = process.argv.slice(2), cwd = process.cwd()) {
   const options = parseArguments(args);
+  if (options.version) {
+    process.stdout.write(`Consoler ${VERSION}\n`);
+    return 0;
+  }
   if (options.help) {
     process.stdout.write(usage() + "\n");
     return 0;
