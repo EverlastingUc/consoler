@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
+### Added
+- Explicit, opt-in Neutron signal adapter with application-owned type mappings.
+- End-to-end security contract and native translation CLI conformance tests.
+
+### Compatibility
+- Existing v1 signal and translation APIs remain unchanged.
+- Adapted signals remain untrusted and require independent server authentication.
+
 ## [1.0.0] - 2026-12-30
 
 ### Added
